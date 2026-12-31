@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EB RESENHA</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--preto:#101210;--chumbo:#1d2022;--linha:#353a35;--oliva:#556b2f;--oliva-claro:#a3b86c;--ouro:#e5b93c;--texto:#e8e8e2;--suave:#a9ada4}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--preto);color:var(--texto);font:400 16px/1.6 Barlow,Arial,sans-serif}
+h1,h2,h3{font-family:Oswald,'Arial Narrow',sans-serif;line-height:1.15}
+a{color:inherit;text-decoration:none}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;background:#101210f2;border-bottom:2px solid var(--oliva);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:8px 16px;gap:4px 16px}
+nav strong{font:700 1.2rem Oswald,sans-serif;color:var(--ouro)}
+nav div{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+nav div a{padding:6px 10px;white-space:nowrap;font-weight:600;border-radius:4px}
+nav div a:hover{background:var(--oliva)}
+section{max-width:1000px;margin:0 auto;padding:64px 20px;scroll-margin-top:80px}
+h2{font-size:2rem;color:var(--ouro);margin-bottom:28px;border-left:8px solid var(--oliva);padding-left:14px}
+#inicio{max-width:none;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:120px;background:repeating-linear-gradient(135deg,transparent 0 38px,#556b2f1f 38px 76px),radial-gradient(circle at center,#2b3125,var(--preto) 75%);border-bottom:4px solid var(--ouro)}
+.divisas{width:90px;fill:none;stroke:var(--ouro);stroke-width:8;margin-bottom:12px}
+h1{font-size:clamp(3rem,13vw,7rem);letter-spacing:.03em}
+#inicio p{max-width:560px;margin:14px 0 30px;font-size:1.15rem;color:var(--suave)}
+.btn{display:inline-block;background:var(--ouro);color:#161408;font:700 1.15rem Oswald,sans-serif;padding:15px 32px;border-radius:4px;border-bottom:4px solid #8f7018}
+.btn:hover{filter:brightness(1.1)}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--chumbo);border:1px solid var(--linha);border-top:4px solid var(--oliva);padding:20px;border-radius:6px}
+.card h3{margin-bottom:10px;color:var(--oliva-claro)}
+.card ul{padding-left:18px}
+details{background:var(--chumbo);border:1px solid var(--linha);border-radius:6px;margin-bottom:12px}
+summary{cursor:pointer;padding:16px 18px;font:500 1.15rem Oswald,sans-serif;color:var(--oliva-claro)}
+details[open] summary{border-bottom:1px solid var(--linha)}
+details ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 20px;padding:8px 18px 14px}
+details li{padding:8px 0;border-bottom:1px solid var(--linha);display:flex;gap:10px;align-items:baseline}
+details b{flex:0 0 82px;color:var(--ouro);font-size:.9rem}
+.links a{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 16px;background:var(--oliva);border:2px solid var(--ouro);border-radius:8px;font:700 1.25rem Oswald,sans-serif}
+.links a:hover{background:var(--ouro);color:#161408}
+.links svg{width:52px;height:52px;fill:currentColor}
+footer{text-align:center;padding:28px 16px;border-top:2px solid var(--oliva);background:var(--chumbo);color:var(--suave)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#m3-abrir{width:40px;height:40px;font-size:24px;border:0;border-radius:4px;background:var(--oliva);color:#fff;cursor:pointer}
+nav strong{margin-right:auto}
+#m3{position:fixed;left:12px;z-index:11;width:min(300px,calc(100vw - 24px));overflow-y:auto;padding:16px;background:var(--chumbo);border:1px solid var(--linha);border-top:4px solid var(--ouro);border-radius:6px}
+#m3[hidden]{display:none}
+#m3 summary{padding:12px 0;font-size:1.05rem}
+#m3 details{background:none;border:0;border-top:1px solid var(--linha);border-radius:0;margin:0}
+#m3 details ul{display:block;padding:0 0 10px}
+#m3 li.eu{color:var(--ouro);font-weight:600}
+#m3-roblox{width:100%;margin:10px 0;padding:12px;border:0;border-radius:4px;background:#ffd21f;color:#161408;font:700 1.05rem Oswald,sans-serif;cursor:pointer}
+.card ol{padding-left:20px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Menu principal">
+  <button type="button" id="m3-abrir" aria-label="Abrir menu do usuário">⋮</button>
+  <strong>EB RESENHA</strong>
+  <div>
+    <a href="#inicio">Início</a>
+    <a href="#regras">Regras</a>
+    <a href="#patentes">Patentes</a>
+    <a href="#agenda">Agenda</a>
+    <a href="#alistar">Alistamento</a>
+    <a href="#promocao">Promoção</a>
+    <a href="#destaques">Destaques</a>
+    <a href="#duvidas">Dúvidas</a>
+    <a href="#links">Links</a>
+  </div>
+</nav>
+
+<div id="m3" hidden>
+  <p>Sua patente: <b id="m3-patente"></b></p>
+  <details><summary>Hierarquia</summary><div id="m3-hierarquia"></div></details>
+  <details><summary>Avisos</summary><ul id="m3-avisos"></ul></details>
+  <button type="button" id="m3-roblox">Entrar com Discord</button>
+  <p id="m3-status" role="status"></p>
+</div>
+
+<section id="inicio">
+  <svg class="divisas" viewBox="0 0 100 80" aria-hidden="true"><path d="M8 32 50 8l42 24M8 52 50 28l42 24M8 72 50 48l42 24"/></svg>
+  <h1>EB RESENHA</h1>
+  <p>Bem-vindo, recruta! Aqui a disciplina é levada a sério e a resenha é garantida. Apresente-se, treine com a tropa e suba de patente.</p>
+  <a class="btn" href="https://discord.gg/eY6MqSbUY" target="_blank" rel="noopener">Alistar-se no Discord</a>
+</section>
+
+<section id="regras">
+  <h2>Regras Gerais</h2>
+  <div class="grade">
+    <div class="card"><h3>Conduta</h3><ul>
+      <li>Respeite todos os membros.</li>
+      <li>Resenha é bem-vinda, ofensa não.</li>
+      <li>Siga as orientações em treinos, eventos e TAFs.</li>
+    </ul></div>
+    <div class="card"><h3>Hierarquia</h3><ul>
+      <li>Obedeça às ordens de superiores que estejam dentro das regras.</li>
+      <li>Superiores não podem abusar do cargo.</li>
+      <li>Não peça promoção: ela vem por mérito.</li>
+      <li>Reclamações vão no privado para o comando.</li>
+    </ul></div>
+    <div class="card"><h3>Proibido no jogo</h3><ul>
+      <li>Usar hacks, exploits ou scripts.</li>
+      <li>Matar aliados ou atacar sem motivo.</li>
+      <li>Atrapalhar treinos e eventos.</li>
+      <li>Usar uniforme ou patente que não é sua.</li>
+    </ul></div>
+    <div class="card"><h3>Proibido no Discord</h3><ul>
+      <li>Spam, flood ou marcações sem necessidade.</li>
+      <li>Conteúdo impróprio, preconceito ou assédio.</li>
+      <li>Divulgar outros servidores sem autorização.</li>
+      <li>Expor dados pessoais de qualquer pessoa.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="patentes">
+  <h2>Hierarquia e Patentes</h2>
+
+  <details open><summary>Diretoria e Alto Comando Supremo</summary><ul>
+    <li><b>[CR]</b>Criador do Exército Brasileiro</li>
+    <li><b>[SCR]</b>Sub Criador do EB</li>
+    <li><b>[GDM]</b>Grande Marechal</li>
+    <li><b>[MAR]</b>Marechal</li>
+    <li><b>[MAR EX]</b>Marechal do Exército</li>
+    <li><b>[MAR CP]</b>Marechal de Campo</li>
+    <li><b>[MAR BDA]</b>Marechal de Brigada</li>
+  </ul></details>
+
+  <details><summary>Generais Especiais e Elite</summary><ul>
+    <li><b>[GEN ADM]</b>General Administrativo</li>
+    <li><b>[GEN TEC]</b>General de Tecnologia</li>
+    <li><b>[GEN COR]</b>General Corregedor</li>
+    <li><b>[ES]</b>Elite Real</li>
+    <li><b>[ES]</b>Elite Secreta</li>
+    <li><b>[EM]</b>Elite Militar</li>
+    <li><b>[SC]</b>Sócios</li>
+  </ul></details>
+
+  <details><summary>Presidência e Comando</summary><ul>
+    <li><b>[PRES]</b>Presidente</li>
+    <li><b>[V PRES]</b>Vice Presidente</li>
+    <li><b>[CMT]</b>Comandante</li>
+    <li><b>[SCMT]</b>Subcomandante</li>
+  </ul></details>
+
+  <details><summary>Oficiais Generais</summary><ul>
+    <li><b>[GEN EX]</b>General de Exército</li>
+    <li><b>[GEN DV]</b>General de Divisão</li>
+    <li><b>[GEN BDA]</b>General de Brigada</li>
+  </ul></details>
+
+  <details><summary>Oficiais Superiores, Intermediários e Subalternos</summary><ul>
+    <li><b>[CEL]</b>Coronel</li>
+    <li><b>[TENCEL]</b>Tenente Coronel</li>
+    <li><b>[MAJ]</b>Major</li>
+    <li><b>[CAP]</b>Capitão</li>
+    <li><b>[1° TEN]</b>Primeiro Tenente</li>
+    <li><b>[2° TEN]</b>Segundo Tenente</li>
+    <li><b>[ASP]</b>Aspirante-a-Oficial</li>
+    <li><b>[CT]</b>Cadete</li>
+  </ul></details>
+
+  <details><summary>Suboficiais e Praças</summary><ul>
+    <li><b>[ST]</b>Subtenente</li>
+    <li><b>[1° SGT]</b>Primeiro Sargento</li>
+    <li><b>[2° SGT]</b>Segundo Sargento</li>
+    <li><b>[3° SGT]</b>Terceiro Sargento</li>
+    <li><b>[CB]</b>Cabo</li>
+    <li><b>[SLD]</b>Soldado</li>
+    <li><b>[REC]</b>Recruta</li>
+  </ul></details>
+</section>
+
+<section id="agenda">
+  <!-- EDITE: troque tudo o que estiver "a definir" -->
+  <h2>Agenda</h2>
+  <div class="grade">
+    <div class="card"><h3>Treinos</h3><ul><li>Dia: a definir</li><li>Horário: a definir</li></ul></div>
+    <div class="card"><h3>Eventos</h3><ul><li>Dia: a definir</li><li>Horário: a definir</li></ul></div>
+    <div class="card"><h3>TAF</h3><ul><li>Dia: a definir</li><li>Horário: a definir</li></ul></div>
+  </div>
+</section>
+
+<section id="alistar">
+  <!-- EDITE: troque tudo o que estiver "a definir" -->
+  <h2>Como se Alistar</h2>
+  <div class="grade">
+    <div class="card"><h3>Passo a passo</h3><ol><li>Entre no servidor do Discord.</li><li>Leia as regras.</li><li>Apresente-se à tropa.</li><li>Compareça ao primeiro treino.</li></ol></div>
+  </div>
+</section>
+
+<section id="promocao">
+  <!-- EDITE: troque tudo o que estiver "a definir" -->
+  <h2>Como Subir de Patente</h2>
+  <div class="grade">
+    <div class="card"><h3>Requisitos</h3><ul><li>Presença em treinos: a definir</li><li>Aprovação no TAF: a definir</li><li>Tempo mínimo na patente: a definir</li><li>Promoção é por mérito: não peça.</li></ul></div>
+  </div>
+</section>
+
+<section id="destaques">
+  <!-- EDITE: troque tudo o que estiver "a definir" -->
+  <h2>Destaques da Semana</h2>
+  <div class="grade">
+    <div class="card"><h3>Mandaram bem</h3><ul><li>Nome do Roblox: a definir</li><li>Nome do Roblox: a definir</li><li>Nome do Roblox: a definir</li></ul></div>
+  </div>
+</section>
+
+<section id="duvidas">
+  <!-- EDITE: troque tudo o que estiver "a definir" -->
+  <h2>Dúvidas Frequentes</h2>
+  <div class="grade">
+    <div class="card"><h3>Como entro?</h3><ul><li>Pelo botão do Discord nesta página.</li></ul></div>
+    <div class="card"><h3>Quando é o TAF?</h3><ul><li>Veja a Agenda.</li></ul></div>
+    <div class="card"><h3>Qual é o uniforme?</h3><ul><li>A definir.</li></ul></div>
+  </div>
+</section>
+
+<section id="links">
+  <h2>Links da Comunidade</h2>
+  <div class="grade links">
+    <a href="https://discord.gg/eY6MqSbUY" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H9l-5 4v-4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+      Servidor do Discord
+    </a>
+    <!-- COLE O LINK DO GRUPO DO ROBLOX NO LUGAR DO # ABAIXO -->
+    <a href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><path d="M1 21c0-4 3.5-7 8-7s8 3 8 7zM18 21c0-3-1-5-2.500-6.500 4-1 7.500 2 7.500 6.500z"/></svg>
+      Grupo do Roblox
+    </a>
+    <!-- COLE O LINK DO JOGO PRINCIPAL NO LUGAR DO # ABAIXO -->
+    <a href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a6 6 0 016 6v3a3.500 3.500 0 01-6 2.500L15.500 16h-7L7 17.500A3.500 3.500 0 011 15v-3a6 6 0 016-6zm0 2v2H5v2h2v2h2v-2h2v-2H9V8zm10 1a1.500 1.500 0 100 3 1.500 1.500 0 000-3z"/></svg>
+      Jogo Principal
+    </a>
+  </div>
+</section>
+
+<footer>© 2026 EB Resenha. Comunidade de fãs no Roblox, sem vínculo oficial com o Exército Brasileiro.</footer>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(function(link){
+  link.addEventListener('click',function(e){
+    e.preventDefault();
+    var id=link.getAttribute('href').slice(1);
+    var alvo=id&&document.getElementById(id);
+    if(!alvo)return; /* links ainda com # não fazem nada */
+    var topo=alvo.getBoundingClientRect().top+window.pageYOffset-document.querySelector('nav').offsetHeight;
+    window.scrollTo({top:topo,behavior:'smooth'});
+  });
+});
+</script>
+
+<script>
+(function(){
+  /* ===== EDITE AQUI ===== */
+  var CLIENT_ID = "1587875392054886450";    /* Client ID do app no Discord */
+  var SERVIDOR_ID = "1580406995872256244";  /* ID do seu servidor */
+  var AVISOS = ["Chegamos a 130 membros!", "Nova verificação de patente no Discord."];
+  /* ====================== */
+
+  var $ = function(id){ return document.getElementById(id); };
+  var barra = document.querySelector('nav'), menu = $('m3');
+  var botao = $('m3-roblox'), status = $('m3-status');
+  var VOLTA = location.origin + location.pathname;
+
+  $('m3-abrir').onclick = function(){
+    var topo = barra.offsetHeight + 6;
+    menu.style.top = topo + 'px';
+    menu.style.maxHeight = 'calc(100vh - ' + (topo + 10) + 'px)';
+    menu.hidden = !menu.hidden;
+  };
+  document.querySelectorAll('#patentes details').forEach(function(grupo){
+    var copia = grupo.cloneNode(true); copia.open = false;
+    $('m3-hierarquia').appendChild(copia);
+  });
+  AVISOS.forEach(function(a){
+    var li = document.createElement('li'); li.textContent = a; $('m3-avisos').appendChild(li);
+  });
+
+  /* a patente vem da sigla no apelido do servidor, ex.: [CB] Fulano */
+  function mostrar(apelido){
+    var patente = 'sem patente no apelido';
+    $('m3-hierarquia').querySelectorAll('li').forEach(function(li){
+      var sigla = li.querySelector('b').textContent;
+      li.className = '';
+      if (apelido && apelido.toUpperCase().indexOf(sigla) !== -1) {
+        li.className = 'eu';
+        patente = sigla + ' ' + li.lastChild.textContent;
+      }
+    });
+    $('m3-patente').textContent = apelido ? patente : 'entre para ver';
+    status.textContent = apelido ? 'Conectado como ' + apelido : '';
+    botao.textContent = apelido ? 'Sair' : 'Entrar com Discord';
+  }
+
+  botao.onclick = function(){
+    try {
+      if (localStorage.getItem('m3-apelido')) { localStorage.removeItem('m3-apelido'); mostrar(''); return; }
+      if (!CLIENT_ID || !SERVIDOR_ID) { status.textContent = 'Login ainda não configurado.'; return; }
+      var estado = String(crypto.getRandomValues(new Uint32Array(1))[0]);
+      sessionStorage.setItem('m3-estado', estado);
+      location.href = 'https://discord.com/oauth2/authorize?' + new URLSearchParams({
+        client_id: CLIENT_ID, redirect_uri: VOLTA, response_type: 'token',
+        scope: 'identify guilds.members.read', state: estado
+      });
+    } catch (e) { status.textContent = 'Este navegador bloqueou o login.'; }
+  };
+
+  async function voltarDoDiscord(){
+    var p = new URLSearchParams(location.hash.slice(1));
+    var token = p.get('access_token');
+    if (!token || p.get('state') !== sessionStorage.getItem('m3-estado')) return;
+    history.replaceState(null, '', VOLTA);
+    var r = await fetch('https://discord.com/api/v10/users/@me/guilds/' + SERVIDOR_ID + '/member',
+      { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) throw new Error('membro');
+    var m = await r.json();
+    var apelido = m.nick || m.user.global_name || m.user.username;
+    localStorage.setItem('m3-apelido', apelido);
+    mostrar(apelido);
+  }
+
+  try {
+    mostrar(localStorage.getItem('m3-apelido') || '');
+    voltarDoDiscord().catch(function(){ status.textContent = 'Não foi possível entrar. Você está no servidor?'; });
+  } catch (e) {}
+})();
+</script>
+<script>
+(function(){
+  var d = document.createElement('details');
+  d.innerHTML = '<summary>Tropa</summary><ul></ul>';
+  document.getElementById('m3').insertBefore(d, document.getElementById('m3-roblox'));
+  var ul = d.querySelector('ul');
+  var cores = { online: ['#3ba55d','Online'], dnd: ['#3ba55d','Online'], idle: ['#f5c518','Ausente'], offline: ['#e5484d','Offline'] };
+  function limpar(t){ return t.toUpperCase().replace(/º/g, '°'); }
+  function carregar(){
+    fetch('https://raw.githubusercontent.com/ebresenha/ebresenha.github.io/main/membros.json', { cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
+      .then(function(dados){
+        var siglas = [].map.call(document.querySelectorAll('#patentes details li b'), function(b){ return limpar(b.textContent); });
+        var lista = [];
+        dados.forEach(function(m){
+          if (typeof m === 'string') m = { nome: m };
+          var pos = siglas.findIndex(function(s){ return limpar(m.nome).indexOf(s) !== -1; });
+          if (pos !== -1) lista.push({ nome: m.nome, status: m.status, pos: pos });
+        });
+        lista.sort(function(a, b){ return a.pos - b.pos; });
+        ul.textContent = '';
+        lista.forEach(function(m){
+          var item = document.createElement('li');
+          var cor = cores[m.status];
+          if (cor) {
+            var bola = document.createElement('span');
+            bola.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:' + cor[0];
+            bola.title = cor[1];
+            bola.setAttribute('role', 'img');
+            bola.setAttribute('aria-label', cor[1]);
+            item.appendChild(bola);
+          }
+          item.appendChild(document.createTextNode(m.nome));
+          ul.appendChild(item);
+        });
+      })
+      .catch(function(){ if (!ul.children.length) ul.textContent = 'Não foi possível carregar a tropa.'; });
+  }
+  carregar();
+  setInterval(carregar, 60000);
+})();
+</script>
+</body>
+</html>
