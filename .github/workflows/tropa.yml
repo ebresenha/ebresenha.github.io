@@ -1,0 +1,31 @@
+name: Atualizar tropa
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+jobs:
+  tropa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          TOKEN: ${{ secrets.DISCORD_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          req = urllib.request.Request(
+              'https://discord.com/api/v10/guilds/1580406995872256244/members?limit=1000',
+              headers={'Authorization': 'Bot ' + os.environ['TOKEN'],
+                       'User-Agent': 'DiscordBot (https://ebresenha.github.io, 1.0)'})
+          dados = json.load(urllib.request.urlopen(req))
+          nomes = sorted(m['nick'] for m in dados
+                         if m.get('nick') and not m['user'].get('bot'))
+          with open('membros.json', 'w', encoding='utf-8') as f:
+              json.dump(nomes, f, ensure_ascii=False)
+          PY
+          git config user.name "robo-tropa"
+          git config user.email "actions@github.com"
+          git add membros.json
+          git diff --cached --quiet || (git commit -m "Atualiza tropa" && git push)
