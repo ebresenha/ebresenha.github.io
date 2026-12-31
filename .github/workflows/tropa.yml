@@ -2,30 +2,45 @@ name: Atualizar tropa
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '*/5 * * * *'
 permissions:
   contents: write
+concurrency: tropa
 jobs:
   tropa:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      - run: pip install discord.py==2.5.2
       - env:
           TOKEN: ${{ secrets.DISCORD_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request
-          req = urllib.request.Request(
-              'https://discord.com/api/v10/guilds/1580406995872256244/members?limit=1000',
-              headers={'Authorization': 'Bot ' + os.environ['TOKEN'],
-                       'User-Agent': 'DiscordBot (https://ebresenha.github.io, 1.0)'})
-          dados = json.load(urllib.request.urlopen(req))
-          nomes = sorted(m['nick'] for m in dados
-                         if m.get('nick') and not m['user'].get('bot'))
-          with open('membros.json', 'w', encoding='utf-8') as f:
-              json.dump(nomes, f, ensure_ascii=False)
+          import json, os, sys, discord
+          intents = discord.Intents.none()
+          intents.guilds = intents.members = intents.presences = True
+          client = discord.Client(intents=intents)
+          feito = False
+
+          @client.event
+          async def on_ready():
+              global feito
+              try:
+                  guild = client.get_guild(1580406995872256244)
+                  lista = sorted(({'nome': m.nick, 'status': str(m.status)}
+                                  for m in guild.members if m.nick and not m.bot),
+                                 key=lambda x: x['nome'])
+                  with open('membros.json', 'w', encoding='utf-8') as f:
+                      json.dump(lista, f, ensure_ascii=False)
+                  feito = True
+              finally:
+                  await client.close()
+
+          client.run(os.environ['TOKEN'])
+          sys.exit(0 if feito else 1)
           PY
           git config user.name "robo-tropa"
           git config user.email "actions@github.com"
           git add membros.json
-          git diff --cached --quiet || (git commit -m "Atualiza tropa" && git push)
+          git diff --cached --quiet || (git commit -m "Atualiza tropa" && git pull --rebase && git push)
