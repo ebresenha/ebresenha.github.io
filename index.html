@@ -72,6 +72,7 @@ nav{background:#0b1026f2;border-bottom-color:var(--ouro)}
   <strong>EB RESENHA</strong>
   <div>
     <a href="#inicio">Início</a>
+    <a href="#mural">Mural</a>
     <a href="#regras">Regras</a>
     <a href="#patentes">Patentes</a>
     <a href="#agenda">Agenda</a>
@@ -102,6 +103,23 @@ nav{background:#0b1026f2;border-bottom-color:var(--ouro)}
   <p>Bem-vindo, recruta! Aqui a disciplina é levada a sério e a resenha é garantida. Apresente-se, treine com a tropa e suba de patente.</p>
   <a class="btn" href="https://discord.gg/eY6MqSbUY" target="_blank" rel="noopener">Alistar-se no Discord</a>
   <button type="button" class="acao" id="soltar" style="margin-top:18px">Soltar fogos</button>
+</section>
+
+<section id="mural">
+  <h2>Mural da Tropa</h2>
+  <div class="grade">
+    <div class="card"><h3>Avisos</h3><ul>
+      <li>Chegamos a 130 membros!</li>
+      <li>Nova verificação de patente no Discord.</li>
+    </ul></div>
+    <!-- EDITE AS MISSÕES TODA SEMANA -->
+    <div class="card"><h3>Missões da semana</h3><ul>
+      <li>Participe de um evento no Discord.</li>
+      <li>Ajude um recruta a entender as regras.</li>
+      <li>Mande uma ideia para o jogo no Discord.</li>
+    </ul></div>
+    <div class="card"><h3>Nosso jogo</h3><p>Em breve. Mande suas ideias no Discord.</p></div>
+  </div>
 </section>
 
 <section id="regras">
@@ -310,15 +328,14 @@ nav{background:#0b1026f2;border-bottom-color:var(--ouro)}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H9l-5 4v-4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
       Servidor do Discord
     </a>
-    <!-- COLE O LINK DO GRUPO DO ROBLOX NO LUGAR DO # ABAIXO -->
-    <a href="#" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><path d="M1 21c0-4 3.5-7 8-7s8 3 8 7zM18 21c0-3-1-5-2.500-6.500 4-1 7.500 2 7.500 6.500z"/></svg>
-      Grupo do Roblox
+    <a href="#mural">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><path d="M1 21c0-4 3.5-7 8-7s8 3 8 7z"/></svg>
+      Grupo do Roblox em breve
     </a>
-    <!-- COLE O LINK DO JOGO PRINCIPAL NO LUGAR DO # ABAIXO -->
-    <a href="#" target="_blank" rel="noopener">
+    <!-- QUANDO O JOGO SAIR, coloque o link em href -->
+    <a href="#mural">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a6 6 0 016 6v3a3.500 3.500 0 01-6 2.500L15.500 16h-7L7 17.500A3.500 3.500 0 011 15v-3a6 6 0 016-6zm0 2v2H5v2h2v2h2v-2h2v-2H9V8zm10 1a1.500 1.500 0 100 3 1.500 1.500 0 000-3z"/></svg>
-      Jogo Principal
+      Jogo em breve
     </a>
   </div>
 </section>
@@ -379,17 +396,18 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     $('m3-patente').textContent = apelido ? patente : 'entre para ver';
     status.textContent = apelido ? 'Conectado como ' + apelido : '';
     botao.textContent = apelido ? 'Sair' : 'Entrar com Discord';
+    if (window.perfil) window.perfil();
   }
 
   botao.onclick = function(){
     try {
-      if (localStorage.getItem('m3-apelido')) { localStorage.removeItem('m3-apelido'); mostrar(''); return; }
+      if (localStorage.getItem('m3-apelido')) { localStorage.removeItem('m3-apelido'); localStorage.removeItem('m3-id'); localStorage.removeItem('m3-dono'); mostrar(''); return; }
       if (!CLIENT_ID || !SERVIDOR_ID) { status.textContent = 'Login ainda não configurado.'; return; }
       var estado = String(crypto.getRandomValues(new Uint32Array(1))[0]);
       sessionStorage.setItem('m3-estado', estado);
       location.href = 'https://discord.com/oauth2/authorize?' + new URLSearchParams({
         client_id: CLIENT_ID, redirect_uri: VOLTA, response_type: 'token',
-        scope: 'identify guilds.members.read', state: estado
+        scope: 'identify guilds guilds.members.read', state: estado
       });
     } catch (e) { status.textContent = 'Este navegador bloqueou o login.'; }
   };
@@ -405,6 +423,11 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     var m = await r.json();
     var apelido = m.nick || m.user.global_name || m.user.username;
     localStorage.setItem('m3-apelido', apelido);
+    localStorage.setItem('m3-id', m.user.id);
+    var g = await fetch('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: 'Bearer ' + token } });
+    var lista = g.ok ? await g.json() : [];
+    var dono = lista.some(function(x){ return x.id === SERVIDOR_ID && x.owner; });
+    localStorage.setItem('m3-dono', dono ? '1' : '');
     mostrar(apelido);
   }
 
@@ -420,6 +443,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   d.innerHTML = '<summary>Tropa</summary><ul></ul>';
   document.getElementById('m3').insertBefore(d, document.getElementById('m3-roblox'));
   var ul = d.querySelector('ul');
+  var ficha = document.createElement('p'); ficha.setAttribute('role', 'status'); d.appendChild(ficha);
   var cores = { online: ['#3ba55d','Online'], dnd: ['#3ba55d','Online'], idle: ['#f5c518','Ausente'], offline: ['#e5484d','Offline'] };
   function limpar(t){ return t.toUpperCase().replace(/º/g, '°'); }
   function carregar(){
@@ -446,7 +470,12 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
             bola.setAttribute('aria-label', cor[1]);
             item.appendChild(bola);
           }
-          item.appendChild(document.createTextNode(m.nome));
+          var ver = document.createElement('button');
+          ver.type = 'button';
+          ver.style.cssText = 'background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer';
+          window.pintar(ver, m.nome + window.selosDe(m.nome));
+          ver.onclick = function(){ window.pintar(ficha, 'Patente: ' + siglas[m.pos] + ' | Roblox: ' + m.nome.replace(/\[[^\]]*\]/g, '').trim() + ' | Selos: ' + (window.selosDe(m.nome) || 'nenhum')); };
+          item.appendChild(ver);
           ul.appendChild(item);
         });
       })
@@ -583,6 +612,156 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   }
   document.getElementById('soltar').onclick = show;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) show();
+})();
+</script>
+<script>
+(function(){
+  var selos = {};
+  var ICONES = { verificado: ' ✅', olho: ' 👁️', dev: ' 🔨' };
+  var SELO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 44"><path d="M3 3h34v24L20 42 3 27z" fill="#556b2f" stroke="#e5b93c" stroke-width="3"/><path d="M7 17q13-13 26 0-13 13-26 0z" fill="#e5b93c"/><path d="M20 12l5 5-5 5-5-5z" fill="#101210"/><path d="M12 28l8 5 8-5" fill="none" stroke="#e5b93c" stroke-width="3"/></svg>');
+  window.pintar = function(el, texto){
+    el.textContent = '';
+    texto.split('👁️').forEach(function(parte, i){
+      if (i) {
+        var img = document.createElement('img');
+        img.src = SELO; img.alt = 'Selo Olho da Tropa'; img.width = 18; img.height = 20;
+        img.style.verticalAlign = 'middle';
+        el.appendChild(img);
+      }
+      el.appendChild(document.createTextNode(parte));
+    });
+  };
+  window.selosDe = function(nome){
+    return (selos[nome] || []).map(function(k){ return ICONES[k] || ''; }).join('');
+  };
+  function ler(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+  var d = document.createElement('details');
+  d.innerHTML = '<summary>Meu perfil</summary>' +
+    '<img id="p-foto" alt="Sua foto" width="80" height="80" style="border-radius:50%;object-fit:cover" hidden>' +
+    '<p id="p-info"></p>' +
+    '<label>Apelido no site<input class="campo" id="p-apelido" maxlength="32"></label>' +
+    '<label>Nome no Roblox<input class="campo" id="p-roblox" maxlength="20"></label>' +
+    '<label>Foto<input class="campo" id="p-arquivo" type="file" accept="image/*"></label>' +
+    '<button type="button" class="acao" id="p-salvar">Salvar perfil</button><p id="p-status" role="status"></p>';
+  var menu = document.getElementById('m3');
+  menu.insertBefore(d, document.getElementById('m3-roblox'));
+  var adm = document.createElement('details');
+  adm.hidden = true;
+  adm.innerHTML = '<summary>Dar selos (dono)</summary>' +
+    '<label>Nome igual ao da Tropa<input class="campo" id="a-nome"></label>' +
+    '<label><input type="checkbox" value="verificado"> Verificado ✅</label><br>' +
+    '<label><input type="checkbox" value="olho"> Olho da Tropa</label><br>' +
+    '<label><input type="checkbox" value="dev"> Dev 🔨</label><br>' +
+    '<button type="button" class="acao" id="a-copiar">Copiar selos.json</button><p id="a-status" role="status"></p>';
+  menu.insertBefore(adm, document.getElementById('m3-roblox'));
+  var $ = function(id){ return document.getElementById(id); };
+  var foto = '';
+
+  window.perfil = function(){
+    var nick = ler('m3-apelido'), id = ler('m3-id'), salvo = {};
+    try { salvo = JSON.parse(ler('perfil-' + id) || '{}'); } catch (e) {}
+    d.hidden = !nick;
+    adm.hidden = !(nick && ler('m3-dono') === '1');
+    foto = salvo.foto || '';
+    $('p-foto').src = foto; $('p-foto').hidden = !foto;
+    $('p-apelido').value = salvo.apelido || nick;
+    $('p-roblox').value = salvo.roblox || nick.replace(/\[[^\]]*\]/g, '').trim();
+    window.pintar($('p-info'), (salvo.apelido || nick) + window.selosDe(nick) + ' | Patente: ' + $('m3-patente').textContent);
+  };
+  $('p-arquivo').onchange = function(){
+    var f = this.files[0]; if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = c.height = 128;
+      var l = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - l) / 2, (img.height - l) / 2, l, l, 0, 0, 128, 128);
+      foto = c.toDataURL('image/jpeg', .8); URL.revokeObjectURL(url);
+      $('p-foto').src = foto; $('p-foto').hidden = false;
+    };
+    img.src = url;
+  };
+  $('p-salvar').onclick = function(){
+    try {
+      localStorage.setItem('perfil-' + ler('m3-id'), JSON.stringify({ apelido: $('p-apelido').value.trim(), roblox: $('p-roblox').value.trim(), foto: foto }));
+      window.perfil(); $('p-status').textContent = 'Perfil salvo neste aparelho.';
+    } catch (e) { $('p-status').textContent = 'Não foi possível salvar.'; }
+  };
+  $('a-nome').onchange = function(){
+    var atual = selos[this.value.trim()] || [];
+    adm.querySelectorAll('[type=checkbox]').forEach(function(c){ c.checked = atual.indexOf(c.value) !== -1; });
+  };
+  $('a-copiar').onclick = function(){
+    var nome = $('a-nome').value.trim(), st = $('a-status');
+    if (!nome) { st.textContent = 'Escreva o nome.'; return; }
+    selos[nome] = [].map.call(adm.querySelectorAll(':checked'), function(c){ return c.value; });
+    navigator.clipboard.writeText(JSON.stringify(selos, null, 2)).then(
+      function(){ st.textContent = 'Copiado. Cole em selos.json no GitHub e salve.'; },
+      function(){ st.textContent = 'Não deu para copiar.'; });
+  };
+  window.perfil();
+  fetch('https://raw.githubusercontent.com/ebresenha/ebresenha.github.io/main/selos.json', { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : {}; })
+    .then(function(j){ selos = j; window.perfil(); })
+    .catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  var alvos = {
+    avisos: document.querySelector('#mural .card ul'),
+    eventos: document.querySelectorAll('#agenda .card ul')[1],
+    destaques: document.querySelector('#destaques .card ul')
+  };
+  var nomes = { avisos: 'Avisos', eventos: 'Eventos', destaques: 'Destaques' };
+  var d = document.createElement('details');
+  d.innerHTML = '<summary>Painel do SHIRO</summary>' +
+    Object.keys(nomes).map(function(k){
+      return '<label>' + nomes[k] + ' (um por linha)<textarea class="campo" rows="4" id="s-' + k + '"></textarea></label>';
+    }).join('') +
+    '<button type="button" class="acao" id="s-copiar">Copiar conteudo.json</button>' +
+    '<p><a href="https://github.com/ebresenha/ebresenha.github.io" target="_blank" rel="noopener"><u>Abrir o GitHub</u></a></p>' +
+    '<p id="s-status" role="status"></p>';
+  document.getElementById('m3').insertBefore(d, document.getElementById('m3-roblox'));
+  var $ = function(id){ return document.getElementById(id); };
+
+  function preencher(ul, itens){
+    ul.textContent = '';
+    itens.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  }
+  function carregarCampos(){
+    Object.keys(alvos).forEach(function(k){
+      $('s-' + k).value = [].map.call(alvos[k].children, function(li){ return li.textContent; }).join('\n');
+    });
+  }
+  function visivel(){
+    var dono = false;
+    try { dono = !!localStorage.getItem('m3-apelido') && localStorage.getItem('m3-dono') === '1'; } catch (e) {}
+    d.hidden = !dono;
+  }
+  var antes = window.perfil;
+  window.perfil = function(){ antes(); visivel(); };
+  visivel();
+  carregarCampos();
+  fetch('https://raw.githubusercontent.com/ebresenha/ebresenha.github.io/main/conteudo.json', { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : {}; })
+    .then(function(j){
+      Object.keys(alvos).forEach(function(k){ if (j[k] && j[k].length) preencher(alvos[k], j[k]); });
+      if (j.avisos && j.avisos.length) preencher($('m3-avisos'), j.avisos);
+      carregarCampos();
+    })
+    .catch(function(){});
+
+  $('s-copiar').onclick = function(){
+    var dados = {}, st = $('s-status');
+    Object.keys(alvos).forEach(function(k){
+      dados[k] = $('s-' + k).value.split('\n').map(function(t){ return t.trim(); }).filter(Boolean);
+    });
+    var falhou = function(){ st.textContent = 'Não deu para copiar.'; };
+    if (!navigator.clipboard) return falhou();
+    navigator.clipboard.writeText(JSON.stringify(dados, null, 2)).then(
+      function(){ st.textContent = 'Copiado. Cole em conteudo.json no GitHub e salve.'; }, falhou);
+  };
 })();
 </script>
 </body>
