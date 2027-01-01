@@ -51,6 +51,18 @@ nav strong{margin-right:auto}
 #m3 li.eu{color:var(--ouro);font-weight:600}
 #m3-roblox{width:100%;margin:10px 0;padding:12px;border:0;border-radius:4px;background:#ffd21f;color:#161408;font:700 1.05rem Oswald,sans-serif;cursor:pointer}
 .card ol{padding-left:20px}
+.campo{width:100%;padding:12px;margin:8px 0;background:var(--preto);color:var(--texto);border:1px solid var(--linha);border-radius:4px;font:inherit}
+.acao{padding:10px 16px;margin:6px 6px 0 0;border:0;border-radius:4px;background:var(--oliva);color:#fff;font:600 1rem Barlow,Arial,sans-serif;cursor:pointer}
+.acao:hover{filter:brightness(1.15)}
+.acao:disabled{opacity:.55;cursor:default}
+.campo:focus-visible,.acao:focus-visible,#topo:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+#topo{position:fixed;right:14px;bottom:14px;width:46px;height:46px;border:0;border-radius:50%;background:var(--ouro);color:#161408;font-size:22px;cursor:pointer;z-index:9}
+#topo[hidden]{display:none}
+:root{--preto:#0b1026;--chumbo:#151c3a;--linha:#333d6b;--oliva:#4a5a2a}
+nav{background:#0b1026f2;border-bottom-color:var(--ouro)}
+#inicio{background:radial-gradient(circle at center,#27306a,var(--preto) 75%)}
+.feliz{font:700 clamp(1.5rem,6vw,2.4rem) Oswald,sans-serif;color:var(--ouro)}
+#fogos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 </style>
 </head>
 <body>
@@ -66,6 +78,10 @@ nav strong{margin-right:auto}
     <a href="#alistar">Alistamento</a>
     <a href="#promocao">Promoção</a>
     <a href="#destaques">Destaques</a>
+    <a href="#seguranca">Segurança</a>
+    <a href="#treino">Treino</a>
+    <a href="#denuncia">Denúncia</a>
+    <a href="#quartel">Quartel</a>
     <a href="#duvidas">Dúvidas</a>
     <a href="#links">Links</a>
   </div>
@@ -82,8 +98,10 @@ nav strong{margin-right:auto}
 <section id="inicio">
   <svg class="divisas" viewBox="0 0 100 80" aria-hidden="true"><path d="M8 32 50 8l42 24M8 52 50 28l42 24M8 72 50 48l42 24"/></svg>
   <h1>EB RESENHA</h1>
+  <div class="feliz">🎆 Feliz 2027, tropa! 🥂</div>
   <p>Bem-vindo, recruta! Aqui a disciplina é levada a sério e a resenha é garantida. Apresente-se, treine com a tropa e suba de patente.</p>
   <a class="btn" href="https://discord.gg/eY6MqSbUY" target="_blank" rel="noopener">Alistar-se no Discord</a>
+  <button type="button" class="acao" id="soltar" style="margin-top:18px">Soltar fogos</button>
 </section>
 
 <section id="regras">
@@ -117,6 +135,8 @@ nav strong{margin-right:auto}
 
 <section id="patentes">
   <h2>Hierarquia e Patentes</h2>
+  <input class="campo" id="busca" type="search" placeholder="Buscar patente (ex.: sargento ou CB)" aria-label="Buscar patente">
+  <p id="busca-vazia" role="status"></p>
 
   <details open><summary>Diretoria e Alto Comando Supremo</summary><ul>
     <li><b>[CR]</b>Criador do Exército Brasileiro</li>
@@ -207,6 +227,72 @@ nav strong{margin-right:auto}
   </div>
 </section>
 
+<section id="seguranca">
+  <h2>Segurança da Tropa</h2>
+  <div class="grade">
+    <div class="card"><h3>Proteja sua conta</h3><ul>
+      <li>Nunca passe senha, código ou cookie a ninguém, nem a superiores.</li>
+      <li>Ative a verificação em duas etapas no Roblox e no Discord.</li>
+    </ul></div>
+    <div class="card"><h3>Cuidado com golpes</h3><ul>
+      <li>Desconfie de Robux ou Nitro de graça e de links estranhos.</li>
+      <li>Patente não se compra por mensagem privada.</li>
+    </ul></div>
+    <div class="card"><h3>Proteja você</h3><ul>
+      <li>Não diga seu nome completo, idade, escola ou endereço, nem mande fotos.</li>
+      <li>Se alguém insistir em conversa estranha ou pedir segredo, bloqueie e conte a um adulto de confiança.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="treino">
+  <h2>Comandos de Treino</h2>
+  <details><summary>Ver comandos</summary><ul>
+    <li><b>Sentido</b>Fique parado e em posição</li>
+    <li><b>Descansar</b>Relaxe, sem sair do lugar</li>
+    <li><b>Em forma</b>Entre na formação</li>
+    <li><b>Cobrir</b>Alinhe atrás de quem está na frente</li>
+    <li><b>Direita volver</b>Vire para a direita</li>
+    <li><b>Esquerda volver</b>Vire para a esquerda</li>
+    <li><b>Meia-volta</b>Vire para trás</li>
+    <li><b>Fora de forma</b>Treino encerrado ou pausa</li>
+  </ul></details>
+</section>
+
+<section id="denuncia">
+  <h2>Fazer uma Denúncia</h2>
+  <div class="card">
+    <p>Preencha, copie e mande no privado para o comando. Nada é enviado por este site.</p>
+    <label for="d-quem">Quem (nome no Roblox ou Discord)</label>
+    <input class="campo" id="d-quem" autocomplete="off">
+    <label for="d-oque">O que aconteceu e quando</label>
+    <textarea class="campo" id="d-oque" rows="4"></textarea>
+    <button type="button" class="acao" id="d-copiar">Copiar denúncia</button>
+    <p id="d-status" role="status"></p>
+  </div>
+</section>
+
+<section id="quartel">
+  <h2>Quartel da Resenha</h2>
+  <div class="grade">
+    <div class="card"><h3>Gerador de apelido</h3>
+      <label for="nick">Seu nome no Roblox</label>
+      <input class="campo" id="nick" maxlength="26" autocomplete="off">
+      <p>Apelido: <b id="nick-saida">[REC] Recruta</b></p>
+      <button type="button" class="acao" id="nick-copiar">Copiar apelido</button>
+      <p id="nick-status" role="status"></p>
+    </div>
+    <div class="card"><h3>Prova do recruta</h3>
+      <p id="q-texto">5 perguntas sobre as regras. Será que você passa?</p>
+      <div id="q-opcoes"><button type="button" class="acao" id="q-iniciar">Começar prova</button></div>
+    </div>
+    <div class="card"><h3>Toque de alvorada</h3>
+      <p>Acorde a tropa com um toque de corneta.</p>
+      <button type="button" class="acao" id="corneta">Tocar corneta</button>
+    </div>
+  </div>
+</section>
+
 <section id="duvidas">
   <!-- EDITE: troque tudo o que estiver "a definir" -->
   <h2>Dúvidas Frequentes</h2>
@@ -237,7 +323,7 @@ nav strong{margin-right:auto}
   </div>
 </section>
 
-<footer>© 2026 EB Resenha. Comunidade de fãs no Roblox, sem vínculo oficial com o Exército Brasileiro.</footer>
+<footer>© 2027 EB Resenha. Comunidade de fãs no Roblox, sem vínculo oficial com o Exército Brasileiro.</footer>
 
 <script>
 document.querySelectorAll('a[href^="#"]').forEach(function(link){
@@ -368,6 +454,135 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   }
   carregar();
   setInterval(carregar, 60000);
+})();
+</script>
+<button type="button" id="topo" aria-label="Voltar ao topo" hidden>↑</button>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function norm(t){ return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+
+  var abertos = null;
+  $('busca').oninput = function(){
+    var t = norm(this.value.trim()), total = 0;
+    var grupos = document.querySelectorAll('#patentes details');
+    if (t && !abertos) abertos = [].map.call(grupos, function(g){ return g.open; });
+    grupos.forEach(function(g, i){
+      var n = 0;
+      g.querySelectorAll('li').forEach(function(li){
+        var ok = norm(li.textContent).indexOf(t) !== -1;
+        li.style.display = ok ? '' : 'none';
+        if (ok) n++;
+      });
+      total += n;
+      g.style.display = n ? '' : 'none';
+      if (t) g.open = n > 0; else if (abertos) g.open = abertos[i];
+    });
+    if (!t) abertos = null;
+    $('busca-vazia').textContent = total ? '' : 'Nenhuma patente encontrada.';
+  };
+
+  function apelido(){ return '[REC] ' + ($('nick').value.trim() || 'Recruta'); }
+  $('nick').oninput = function(){ $('nick-saida').textContent = apelido(); $('nick-status').textContent = ''; };
+  $('nick-copiar').onclick = function(){
+    var falhou = function(){ $('nick-status').textContent = 'Selecione o apelido acima e copie.'; };
+    if (!navigator.clipboard) return falhou();
+    navigator.clipboard.writeText(apelido()).then(function(){ $('nick-status').textContent = 'Apelido copiado.'; }, falhou);
+  };
+
+  /* EDITE AS PERGUNTAS: a primeira opção é sempre a certa */
+  var perguntas = [
+    ['Como se consegue uma promoção?', 'Por mérito', 'Pedindo ao comando', 'Insistindo no chat'],
+    ['Um superior abusou do cargo. O que fazer?', 'Reclamar no privado com o comando', 'Xingar no chat geral', 'Atacar ele no jogo'],
+    ['Pode usar script durante o treino?', 'Não, nunca', 'Só se ninguém ver', 'Sim, se for para ganhar'],
+    ['E a resenha?', 'É bem-vinda, sem ofensa', 'Vale tudo', 'É proibida'],
+    ['Pode divulgar outro servidor?', 'Só com autorização', 'Sim, à vontade', 'Sim, se for de madrugada']
+  ];
+  var n, acertos;
+  function botao(texto, fn){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'acao'; b.textContent = texto; b.onclick = fn;
+    $('q-opcoes').appendChild(b);
+  }
+  function mostrar(){
+    $('q-opcoes').textContent = '';
+    if (n === perguntas.length) {
+      $('q-texto').textContent = 'Você acertou ' + acertos + ' de ' + n + '. ' + (acertos === n ? 'Aprovado, soldado!' : 'Releia as regras e tente de novo.');
+      botao('Refazer prova', iniciar);
+      return;
+    }
+    var p = perguntas[n];
+    $('q-texto').textContent = (n + 1) + '. ' + p[0];
+    p.slice(1).map(function(t, i){ return { t: t, certa: i === 0, r: Math.random() }; })
+      .sort(function(a, b){ return a.r - b.r; })
+      .forEach(function(o){ botao(o.t, function(){ if (o.certa) acertos++; n++; mostrar(); }); });
+  }
+  function iniciar(){ n = 0; acertos = 0; mostrar(); }
+  $('q-iniciar').onclick = iniciar;
+
+  var audio;
+  $('corneta').onclick = function(){
+    var AC = window.AudioContext || window.webkitAudioContext, btn = this;
+    if (!AC) { btn.textContent = 'Som não disponível'; return; }
+    audio = audio || new AC(); audio.resume();
+    var t = audio.currentTime;
+    btn.disabled = true;
+    [[392,.15],[523,.15],[659,.3],[523,.15],[659,.15],[784,.6]].forEach(function(nota){
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sawtooth'; o.frequency.value = nota[0];
+      g.gain.setValueAtTime(.12, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + nota[1]);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + nota[1]);
+      t += nota[1] + .03;
+    });
+    setTimeout(function(){ btn.disabled = false; }, 1700);
+  };
+
+  $('d-copiar').onclick = function(){
+    var quem = $('d-quem').value.trim(), oque = $('d-oque').value.trim(), st = $('d-status');
+    if (!quem || !oque) { st.textContent = 'Preencha os dois campos.'; return; }
+    var texto = 'DENÚNCIA\nQuem: ' + quem + '\nO que aconteceu: ' + oque + '\nProvas: (anexe os prints)';
+    var falhou = function(){ st.textContent = 'Não deu para copiar. Copie o texto dos campos.'; };
+    if (!navigator.clipboard) return falhou();
+    navigator.clipboard.writeText(texto).then(function(){ st.textContent = 'Denúncia copiada.'; }, falhou);
+  };
+
+  var topo = $('topo');
+  window.addEventListener('scroll', function(){ topo.hidden = window.pageYOffset < 500; });
+  topo.onclick = function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); };
+})();
+</script>
+<canvas id="fogos" aria-hidden="true"></canvas>
+<script>
+(function(){
+  var c = document.getElementById('fogos'), x = c.getContext('2d'), p = [], rodando = false;
+  function explodir(){
+    var cx = c.width * (.15 + Math.random() * .7), cy = c.height * (.12 + Math.random() * .4);
+    var cor = ['#e5b93c','#ffffff','#ff6b6b','#6bd6ff','#a3e86c'][Math.floor(Math.random() * 5)];
+    for (var i = 0; i < 60; i++) {
+      var a = i / 60 * Math.PI * 2, v = 1 + Math.random() * 3.5;
+      p.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, cor: cor });
+    }
+  }
+  function quadro(){
+    x.clearRect(0, 0, c.width, c.height);
+    p = p.filter(function(q){ return q.vida > 0; });
+    p.forEach(function(q){
+      q.x += q.vx; q.y += q.vy; q.vy += .04; q.vida -= .014;
+      x.globalAlpha = Math.max(q.vida, 0); x.fillStyle = q.cor; x.fillRect(q.x, q.y, 3, 3);
+    });
+    if (p.length) requestAnimationFrame(quadro); else { rodando = false; x.clearRect(0, 0, c.width, c.height); }
+  }
+  function show(){
+    c.width = innerWidth; c.height = innerHeight;
+    for (var i = 0; i < 5; i++) setTimeout(function(){
+      explodir();
+      if (!rodando) { rodando = true; requestAnimationFrame(quadro); }
+    }, i * 450);
+  }
+  document.getElementById('soltar').onclick = show;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) show();
 })();
 </script>
 </body>
