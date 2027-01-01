@@ -495,7 +495,14 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
           ver.style.cssText = 'background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer';
           window.pintar(ver, m.nome + window.selosDe(m.nome));
           ver.onclick = function(){ window.abrirPerfil(m.nome, m.pos === 0.5 ? '[SUB-CR]' : siglas[m.pos] || 'CGEx'); };
+          var c = (window.compart || {})[m.nome];
+          if (c && c.foto) {
+            var mini = document.createElement('img');
+            mini.src = c.foto; mini.alt = ''; mini.width = 24; mini.height = 24; mini.style.borderRadius = '50%';
+            item.appendChild(mini);
+          }
           item.appendChild(ver);
+          if (c && c.apelido) item.appendChild(document.createTextNode(' (' + c.apelido + ')'));
           ul.appendChild(item);
         });
       })
@@ -892,6 +899,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     av.textContent = (Array.from(limpo(nome))[0] || '?').toUpperCase();
     var dele = naTropa(nome);
     foto = foto || (dele && dele.foto) || '';
+    var comp = (window.compart || {})[nome];
+    foto = (comp && comp.foto) || foto;
     if (foto || lider) {
       var img = document.createElement('img');
       img.alt = '';
@@ -928,9 +937,17 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
       b.textContent = q[1]; div.appendChild(b); div.appendChild(document.createTextNode(q[0]));
       $('pg-stats').appendChild(div);
     });
+    if (comp && comp.apelido) $('pg-dados').textContent += '\nApelido: ' + comp.apelido;
+    if (comp && localStorage.getItem('m3-dono') === '1') {
+      var mod = document.createElement('button');
+      mod.type = 'button'; mod.className = 'acao';
+      mod.textContent = comp.bloqueado ? 'Desbloquear' : 'Apagar e bloquear foto e apelido';
+      mod.onclick = function(){ window.moderar(comp.id, !comp.bloqueado).then(function(){ mod.textContent = 'Feito'; mod.disabled = true; }, function(){ mod.textContent = 'Não foi possível'; }); };
+      $('pg-stats').appendChild(mod);
+    }
   }
   function meuCartao(){
-    desenhar($('p-apelido').value, $('m3-patente').textContent, $('p-roblox').value, $('p-foto').getAttribute('src'));
+    desenhar(localStorage.getItem('m3-apelido') || '', $('m3-patente').textContent, $('p-roblox').value, $('p-foto').getAttribute('src'));
   }
   function mostrarPagina(proprio){
     meu.style.display = proprio ? '' : 'none';
@@ -1029,6 +1046,42 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   window.perfil = function(){ antes(); d.hidden = !liberado(); };
   d.hidden = !liberado();
   setInterval(function(){ d.hidden = !liberado(); }, 3000);
+})();
+</script>
+<script>
+(function(){
+  var URL_BANCO = 'https://ksaaviauwamdcpfgxlki.supabase.co/rest/v1/';
+  var CHAVE = 'sb_publishable_FndOBHZ5EBZOPO4KRQJYfQ_kAsbJVhx'; /* chave pública */
+  var st = document.getElementById('p-status');
+  function rpc(nome, dados){
+    dados.token = localStorage.getItem('m3-token');
+    return fetch(URL_BANCO + 'rpc/' + nome, { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(dados) })
+      .then(function(r){ if (!r.ok) return r.json().then(function(e){ throw new Error(e.message); }); return buscar(); });
+  }
+  function buscar(){
+    return fetch(URL_BANCO + 'perfis?select=id,nome,apelido,foto,bloqueado', { headers: { apikey: CHAVE }, cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(lista){
+        var mapa = {};
+        lista.forEach(function(x){ mapa[x.nome] = x; });
+        window.compart = mapa;
+      });
+  }
+  window.moderar = function(alvo, bloquear){ return rpc('moderar_perfil', { alvo: alvo, bloquear: bloquear }); };
+  document.getElementById('p-salvar').addEventListener('click', function(){
+    if (!localStorage.getItem('m3-token')) { st.textContent = 'Saia e entre de novo para mostrar a todos.'; return; }
+    var foto = document.getElementById('p-foto').getAttribute('src') || '';
+    rpc('salvar_perfil', { novo_apelido: document.getElementById('p-apelido').value, nova_foto: foto.indexOf('data:') === 0 ? foto : '' })
+      .then(function(){
+        var eu = (window.compart || {})[localStorage.getItem('m3-apelido')];
+        st.textContent = eu && eu.bloqueado ? 'Seu perfil foi bloqueado pelo dono.' : 'Salvo! Agora todos podem ver.';
+      }, function(e){ st.textContent = 'Não salvou para todos: ' + e.message; });
+  });
+  var aviso = document.createElement('p');
+  aviso.textContent = 'Foto e apelido ficam visíveis para qualquer pessoa. Não use foto sua nem nome verdadeiro.';
+  st.parentNode.insertBefore(aviso, st);
+  buscar().catch(function(){});
+  setInterval(function(){ buscar().catch(function(){}); }, 60000);
 })();
 </script>
 </body>
