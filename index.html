@@ -457,6 +457,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
         dados.forEach(function(m){
           if (typeof m === 'string') m = { nome: m };
           var pos = siglas.findIndex(function(s){ return limpar(m.nome).indexOf(s) !== -1; });
+          if (/SUB-CR/i.test(m.nome) || m.usuario === 'joao2k20144') pos = 0.5;
           if (pos === -1 && (/CGEx/i.test(m.nome) || m.usuario)) pos = siglas.length;
           if (pos !== -1) lista.push({ nome: m.nome, status: m.status, pos: pos, usuario: m.usuario });
         });
@@ -478,7 +479,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
           ver.type = 'button';
           ver.style.cssText = 'background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer';
           window.pintar(ver, m.nome + window.selosDe(m.nome));
-          ver.onclick = function(){ window.abrirPerfil(m.nome, siglas[m.pos] || 'CGEx'); };
+          ver.onclick = function(){ window.abrirPerfil(m.nome, m.pos === 0.5 ? '[SUB-CR]' : siglas[m.pos] || 'CGEx'); };
           item.appendChild(ver);
           ul.appendChild(item);
         });
@@ -813,9 +814,17 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
 #pg.cgex #pg-card,#pg.cgex>details{background:#0a1022f2;border:3px double #d4af37;outline:0}
 #pg.cgex #pg-nome{background:#d4af37;color:#0a1022;letter-spacing:.04em}
 #pg.cgex #pg-avatar{border-color:#d4af37}
+#pg.scr{background:repeating-linear-gradient(90deg,#c0c6cf14 0 2px,#0000 2px 14px),radial-gradient(circle at top,#6e1423,#14040a)}
+#pg.scr #pg-card,#pg.scr>details{background:#22070ef2;border:2px solid #c0c6cf;outline:1px solid #c0c6cf66}
+#pg.scr #pg-nome{background:#c0c6cf;color:#22070e}
+#pg.scr #pg-avatar{border-color:#c0c6cf;background:#6e1423}
 #pg-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 #pg-stats div{border:1px solid #8b929c88;border-radius:8px;padding:10px 6px}
 #pg-stats b{display:block;font:700 1.15rem Oswald,sans-serif}
+#pg>div:first-child{position:relative;z-index:17}
+#pg .canto{width:90px;height:110px;opacity:.85}
+.canto i{width:30px}
+.canto i:nth-child(1){height:90px}.canto i:nth-child(2){left:16px;height:65px}.canto i:nth-child(3){left:36px;height:42px}
 </style>
 <div id="pg" role="dialog" aria-label="Perfil" hidden>
   <div><button type="button" class="acao" id="pg-voltar">Voltar</button></div>
@@ -867,11 +876,13 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     }
     var shiro = ehShiro(nome), marcas = window.selosDe(nome);
     var eu = naTropa(nome), u = eu && eu.usuario;
-    var subc = !shiro && (/\[SCR\]/i.test(nome) || u === 'joao2k20144');
-    var cgex = !shiro && !subc && (/CGEx/i.test(nome) || ['soull_zzz','celzhx_02','never_again_love','07dev.','henry500400894'].indexOf(u) !== -1);
+    var subc = !shiro && (/SUB-CR/i.test(nome) || u === 'joao2k20144');
+    var scr = !shiro && !subc && /\[SCR\]/i.test(nome);
+    pg.classList.toggle('scr', scr);
+    var cgex = !shiro && !subc && !scr && (/CGEx/i.test(nome) || ['soull_zzz','celzhx_02','never_again_love','07dev.','henry500400894'].indexOf(u) !== -1);
     pg.classList.toggle('shiro', shiro || subc);
     pg.classList.toggle('cgex', cgex);
-    if (subc) { patente = '[SCR] Sub Criador do EB da Resenha'; if (marcas.indexOf('✅') === -1) marcas = ' ✅' + marcas; }
+    if (subc) { patente = '[SUB-CR] Sub Criador do Grupo'; if (marcas.indexOf('✅') === -1) marcas = ' ✅' + marcas; }
     if (shiro) { patente = CRIADOR; if (marcas.indexOf('✅') === -1) marcas = ' ✅' + marcas; }
     window.pintar($('pg-nome'), nome + marcas);
     var m = naTropa(nome), st = m && m.status;
@@ -881,8 +892,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     $('pg-dados').textContent = 'Patente: ' + patente + '\nRoblox: ' + roblox;
     var tropa = window.tropa || [], total = document.querySelectorAll('#patentes li').length;
     var quadros = [
-      ['Título', shiro ? 'EB Founder' : subc ? 'EB Co-Founder' : cgex ? 'CGEx' : 'Membro'],
-      ['Posição na hierarquia', eu && eu.pos < total ? (eu.pos + 1) + 'º de ' + total : '-'],
+      ['Título', shiro ? 'EB Founder' : subc ? 'EB Co-Founder' : scr ? 'Sub Criador' : cgex ? 'CGEx' : 'Membro'],
+      ['Posição na hierarquia', eu && eu.pos < total ? (Math.ceil(eu.pos) + 1) + 'º de ' + total : '-'],
       ['Tropa', tropa.length ? tropa.length + ' membros' : '-'],
       ['Online agora', tropa.length ? tropa.filter(function(x){ return x.status && x.status !== 'offline'; }).length : '-']
     ];
