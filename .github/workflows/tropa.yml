@@ -29,7 +29,7 @@ jobs:
               try:
                   guild = client.get_guild(1580406995872256244)
                   especiais = {'joao2k20144', 'soull_zzz', 'celzhx_02', 'never_again_love', '07dev.', 'henry500400894'}
-                  lista = sorted(({'nome': m.nick or m.name, 'status': str(m.status), **({'usuario': m.name} if m.name in especiais else {})}
+                  lista = sorted(({'nome': m.nick or m.name, 'status': str(m.status), 'foto': str(m.display_avatar.replace(size=128, static_format='png').url), **({'usuario': m.name} if m.name in especiais else {})}
                                   for m in guild.members if (m.nick or m.name in especiais) and not m.bot),
                                  key=lambda x: x['nome'])
                   with open('membros.json', 'w', encoding='utf-8') as f:
