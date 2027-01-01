@@ -443,7 +443,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   d.innerHTML = '<summary>Tropa</summary><ul></ul>';
   document.getElementById('m3').insertBefore(d, document.getElementById('m3-roblox'));
   var ul = d.querySelector('ul');
-  var ficha = document.createElement('p'); ficha.setAttribute('role', 'status'); d.appendChild(ficha);
+  var ficha = document.createElement('p'); ficha.setAttribute('role', 'status'); d.insertBefore(ficha, ul);
+  ficha.textContent = 'Toque em um nome para ver o perfil.';
   var cores = { online: ['#3ba55d','Online'], dnd: ['#3ba55d','Online'], idle: ['#f5c518','Ausente'], offline: ['#e5484d','Offline'] };
   function limpar(t){ return t.toUpperCase().replace(/º/g, '°'); }
   function carregar(){
@@ -474,7 +475,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
           ver.type = 'button';
           ver.style.cssText = 'background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer';
           window.pintar(ver, m.nome + window.selosDe(m.nome));
-          ver.onclick = function(){ window.pintar(ficha, 'Patente: ' + siglas[m.pos] + ' | Roblox: ' + m.nome.replace(/\[[^\]]*\]/g, '').trim() + ' | Selos: ' + (window.selosDe(m.nome) || 'nenhum')); };
+          ver.onclick = function(){ window.abrirPerfil(m.nome, siglas[m.pos]); };
           item.appendChild(ver);
           ul.appendChild(item);
         });
@@ -762,6 +763,49 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     navigator.clipboard.writeText(JSON.stringify(dados, null, 2)).then(
       function(){ st.textContent = 'Copiado. Cole em conteudo.json no GitHub e salve.'; }, falhou);
   };
+})();
+</script>
+<style>
+#pg{position:fixed;inset:0;z-index:15;overflow-y:auto;background:var(--preto);padding:20px}
+#pg[hidden]{display:none}
+#pg>div,#pg>details{max-width:480px;margin:0 auto 16px;border:0;background:var(--chumbo)}
+#pg>details{padding:16px}
+#pg summary{display:none}
+#pg-outro{text-align:center;padding:24px;border-radius:8px}
+#pg-letra{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:var(--oliva);font:700 2.5rem/96px Oswald,sans-serif}
+</style>
+<div id="pg" role="dialog" aria-label="Perfil" hidden>
+  <div style="background:none"><button type="button" class="acao" id="pg-voltar">Voltar</button></div>
+  <div id="pg-outro"><div id="pg-letra" aria-hidden="true"></div><h2 id="pg-nome" style="border:0;padding:0"></h2><p id="pg-dados" style="white-space:pre-line"></p></div>
+</div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var pg = $('pg'), outro = $('pg-outro'), meu = $('p-info').parentNode;
+  meu.open = true; pg.appendChild(meu);
+  var abrir = document.createElement('button');
+  abrir.type = 'button'; abrir.className = 'acao'; abrir.textContent = 'Meu perfil';
+  $('m3').insertBefore(abrir, $('m3-roblox'));
+
+  function mostrarPagina(proprio){
+    outro.style.display = proprio ? 'none' : '';
+    meu.style.display = proprio ? '' : 'none';
+    $('m3').hidden = true; pg.hidden = false; pg.scrollTop = 0;
+  }
+  abrir.onclick = function(){ window.perfil(); mostrarPagina(true); };
+  window.abrirPerfil = function(nome, patente){
+    var limpo = nome.replace(/\[[^\]]*\]/g, '').trim();
+    $('pg-letra').textContent = (Array.from(limpo)[0] || '?').toUpperCase();
+    window.pintar($('pg-nome'), nome + window.selosDe(nome));
+    $('pg-dados').textContent = 'Patente: ' + patente + '\nRoblox: ' + limpo;
+    mostrarPagina(false);
+  };
+  $('pg-voltar').onclick = function(){ pg.hidden = true; };
+
+  var antes = window.perfil;
+  function visivel(){ abrir.hidden = meu.hidden; if (meu.hidden && meu.style.display !== 'none') pg.hidden = true; }
+  window.perfil = function(){ antes(); visivel(); };
+  visivel();
 })();
 </script>
 </body>
