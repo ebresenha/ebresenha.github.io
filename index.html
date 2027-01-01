@@ -64,6 +64,7 @@ nav{background:#0b1026f2;border-bottom-color:var(--ouro)}
 .feliz{font:700 clamp(1.5rem,6vw,2.4rem) Oswald,sans-serif;color:var(--ouro)}
 #fogos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -456,9 +457,11 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
         dados.forEach(function(m){
           if (typeof m === 'string') m = { nome: m };
           var pos = siglas.findIndex(function(s){ return limpar(m.nome).indexOf(s) !== -1; });
-          if (pos !== -1) lista.push({ nome: m.nome, status: m.status, pos: pos });
+          if (pos === -1 && (/CGEx/i.test(m.nome) || m.usuario)) pos = siglas.length;
+          if (pos !== -1) lista.push({ nome: m.nome, status: m.status, pos: pos, usuario: m.usuario });
         });
         lista.sort(function(a, b){ return a.pos - b.pos; });
+        window.tropa = lista;
         ul.textContent = '';
         lista.forEach(function(m){
           var item = document.createElement('li');
@@ -475,7 +478,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
           ver.type = 'button';
           ver.style.cssText = 'background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer';
           window.pintar(ver, m.nome + window.selosDe(m.nome));
-          ver.onclick = function(){ window.abrirPerfil(m.nome, siglas[m.pos]); };
+          ver.onclick = function(){ window.abrirPerfil(m.nome, siglas[m.pos] || 'CGEx'); };
           item.appendChild(ver);
           ul.appendChild(item);
         });
@@ -633,8 +636,14 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     });
   };
   window.selosDe = function(nome){
-    return (selos[nome] || []).map(function(k){ return ICONES[k] || ''; }).join('');
+    return marcados(nome).map(function(k){ return ICONES[k] || ''; }).join('');
   };
+  /* compara nomes sem a patente, sem emojis e sem diferença de maiúsculas */
+  function chave(n){ return n.replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase() || n; }
+  function marcados(nome){
+    var achado = Object.keys(selos).filter(function(k){ return chave(k) === chave(nome); })[0];
+    return achado ? selos[achado] : [];
+  }
   function ler(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 
   var d = document.createElement('details');
@@ -650,7 +659,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   var adm = document.createElement('details');
   adm.hidden = true;
   adm.innerHTML = '<summary>Dar selos (dono)</summary>' +
-    '<label>Nome igual ao da Tropa<input class="campo" id="a-nome"></label>' +
+    '<label>Nome (ex.: Shiro)<input class="campo" id="a-nome"></label>' +
     '<label><input type="checkbox" value="verificado"> Verificado ✅</label><br>' +
     '<label><input type="checkbox" value="olho"> Olho da Tropa</label><br>' +
     '<label><input type="checkbox" value="dev"> Dev 🔨</label><br>' +
@@ -689,12 +698,13 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     } catch (e) { $('p-status').textContent = 'Não foi possível salvar.'; }
   };
   $('a-nome').onchange = function(){
-    var atual = selos[this.value.trim()] || [];
+    var atual = marcados(this.value.trim());
     adm.querySelectorAll('[type=checkbox]').forEach(function(c){ c.checked = atual.indexOf(c.value) !== -1; });
   };
   $('a-copiar').onclick = function(){
     var nome = $('a-nome').value.trim(), st = $('a-status');
     if (!nome) { st.textContent = 'Escreva o nome.'; return; }
+    Object.keys(selos).forEach(function(k){ if (chave(k) === chave(nome)) delete selos[k]; });
     selos[nome] = [].map.call(adm.querySelectorAll(':checked'), function(c){ return c.value; });
     navigator.clipboard.writeText(JSON.stringify(selos, null, 2)).then(
       function(){ st.textContent = 'Copiado. Cole em selos.json no GitHub e salve.'; },
@@ -766,45 +776,147 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
 })();
 </script>
 <style>
-#pg{position:fixed;inset:0;z-index:15;overflow-y:auto;background:var(--preto);padding:20px}
+#pg{position:fixed;inset:0;z-index:15;overflow-y:auto;padding:20px;background:#3f4a2c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cpath fill='%2323291a' d='M10 30q30-30 60-5t20 40q-30 20-50 0T10 30zM130 120q40-25 70 5t-15 45q-25 5-30-20t-25-30zM20 160q25-15 45 10t-10 40q-40 5-35-50z'/%3E%3Cpath fill='%23685a37' d='M120 20q35-20 60 10t-20 35q-20-10-35 0t-5-45zM60 110q30-15 45 10t-15 35q-40 0-30-45z'/%3E%3Cpath fill='%23808a55' d='M175 75q30-5 30 20t-30 15zM5 95q25-10 30 10t-30 20zM100 185q30-20 50 5t-25 25z'/%3E%3C/svg%3E")}
 #pg[hidden]{display:none}
-#pg>div,#pg>details{max-width:480px;margin:0 auto 16px;border:0;background:var(--chumbo)}
-#pg>details{padding:16px}
-#pg summary{display:none}
-#pg-outro{text-align:center;padding:24px;border-radius:8px}
-#pg-letra{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:var(--oliva);font:700 2.5rem/96px Oswald,sans-serif}
+#pg>*{max-width:440px;margin:0 auto 14px}
+#pg-card,#pg>details{background:#141810ee;border:2px solid #808a55;outline:1px dashed #a3b86c;outline-offset:-8px;border-radius:12px;padding:24px 18px}
+#pg-card{text-align:center}
+#pg summary,#p-foto,#p-info{display:none}
+#pg-anel{position:relative;width:128px;height:128px;margin:14px auto 26px}
+#pg-avatar{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:4px solid #808a55;background:#556b2f;font:700 3rem/120px Oswald,sans-serif}
+#pg-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fogo #pg-avatar{border-color:#ff2a1a;box-shadow:0 0 18px 6px #ff2a1a}
+#pg-anel i{display:none;position:absolute;left:50%;top:50%;width:18px;height:30px;margin:-30px 0 0 -9px;transform-origin:50% 100%}
+#pg-anel.fogo i{display:block}
+#pg-anel i:before{content:"";position:absolute;inset:0;border-radius:50% 0 50% 50%;background:radial-gradient(#ffd23f,#ff3b1a 55%,#a30000);transform:rotate(-45deg);animation:chama .7s ease-in-out infinite alternate}
+#pg-anel i:nth-child(odd):before{animation-delay:-.35s}
+@keyframes chama{from{transform:translateY(4px) rotate(-45deg) scale(.7);opacity:.7}to{transform:translateY(-10px) rotate(-45deg) scale(1.1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#pg-anel i:before{animation:none}}
+#pg-nome{display:inline-block;border:0;margin:0;padding:4px 14px;background:#556b2f;color:#fff;font-size:1.6rem;overflow-wrap:anywhere}
+#pg-status{margin:10px 0;font-weight:600}
+#pg-status:before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--cor,#888)}
+#pg-dados{white-space:pre-line}
+#pg.shiro{background:radial-gradient(circle,#eceef1,#aab0b8)}
+#pg.shiro #pg-card,#pg.shiro>details{background:#f7f8f9ee;color:#1c2026;border-color:#8b929c;outline-color:#8b929c}
+#pg.shiro .campo{background:#fff;color:#1c2026;border-color:#8b929c}
+#pg.shiro #pg-nome{font-family:'Cinzel Decorative',Georgia,serif;background:none;color:#1c2026}
+#pg .canto{display:none;position:fixed;width:130px;height:170px;max-width:none;margin:0;pointer-events:none;z-index:16}
+#pg.shiro .canto{display:block}
+.canto i{position:absolute;bottom:-20px;width:46px;height:90px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 75%,#fff 35%,#fff0 70%);filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #7f8a99);transform-origin:50% 100%;animation:branco .8s ease-in-out infinite alternate}
+.canto i:nth-child(1){left:-8px;height:150px}
+.canto i:nth-child(2){left:24px;height:105px;animation-delay:-.5s}
+.canto i:nth-child(3){left:58px;height:70px;animation-delay:-.25s}
+@keyframes branco{from{transform:scale(.85,.75) skewX(-6deg);opacity:.75}to{transform:scale(1.1,1.1) skewX(6deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.canto i{animation:none}}
+#pg.shiro{background:repeating-linear-gradient(45deg,#ffffff55 0 2px,#0000 2px 9px),repeating-linear-gradient(-45deg,#6b728018 0 2px,#0000 2px 9px),radial-gradient(circle,#eceef1,#aab0b8)}
+#pg.cgex{background:repeating-linear-gradient(135deg,#d4af3722 0 3px,#0000 3px 22px),repeating-linear-gradient(0deg,#ffffff0a 0 1px,#0000 1px 6px),radial-gradient(circle at top,#1d2b52,#05070f)}
+#pg.cgex #pg-card,#pg.cgex>details{background:#0a1022f2;border:3px double #d4af37;outline:0}
+#pg.cgex #pg-nome{background:#d4af37;color:#0a1022;letter-spacing:.04em}
+#pg.cgex #pg-avatar{border-color:#d4af37}
+#pg-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#pg-stats div{border:1px solid #8b929c88;border-radius:8px;padding:10px 6px}
+#pg-stats b{display:block;font:700 1.15rem Oswald,sans-serif}
 </style>
 <div id="pg" role="dialog" aria-label="Perfil" hidden>
-  <div style="background:none"><button type="button" class="acao" id="pg-voltar">Voltar</button></div>
-  <div id="pg-outro"><div id="pg-letra" aria-hidden="true"></div><h2 id="pg-nome" style="border:0;padding:0"></h2><p id="pg-dados" style="white-space:pre-line"></p></div>
+  <div><button type="button" class="acao" id="pg-voltar">Voltar</button></div>
+  <div id="pg-card"><div id="pg-anel" aria-hidden="true"><div id="pg-avatar"></div></div><h2 id="pg-nome"></h2><p id="pg-status"></p><p id="pg-dados"></p><div id="pg-stats"></div></div>
 </div>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var pg = $('pg'), outro = $('pg-outro'), meu = $('p-info').parentNode;
+  var pg = $('pg'), anel = $('pg-anel'), meu = $('p-info').parentNode;
   meu.open = true; pg.appendChild(meu);
+  for (var i = 0; i < 14; i++) {
+    var f = document.createElement('i');
+    f.style.transform = 'rotate(' + (i * 360 / 14) + 'deg) translateY(-40px)';
+    anel.insertBefore(f, $('pg-avatar'));
+  }
+  ['left:0;bottom:0', 'right:0;bottom:0;transform:scaleX(-1)', 'left:0;top:0;transform:scaleY(-1)', 'right:0;top:0;transform:scale(-1)'].forEach(function(pos){
+    var c = document.createElement('div');
+    c.className = 'canto'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = pos;
+    c.innerHTML = '<i></i><i></i><i></i>';
+    pg.appendChild(c);
+  });
+  var CRIADOR = '[CR] Criador do EB da Resenha';
+  function ehShiro(n){ return n.toUpperCase().indexOf('[CR]') !== -1 && limpo(n).toLowerCase() === 'shiro'; }
   var abrir = document.createElement('button');
   abrir.type = 'button'; abrir.className = 'acao'; abrir.textContent = 'Meu perfil';
   $('m3').insertBefore(abrir, $('m3-roblox'));
 
+  function limpo(n){ return n.replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim(); }
+  function patenteDe(sigla){
+    var achado = '';
+    document.querySelectorAll('#patentes li').forEach(function(li){
+      if (li.querySelector('b').textContent === sigla) achado = sigla + ' ' + li.lastChild.textContent;
+    });
+    return achado || sigla;
+  }
+  function naTropa(nome){
+    return (window.tropa || []).filter(function(m){ return limpo(m.nome).toLowerCase() === limpo(nome).toLowerCase(); })[0];
+  }
+  function desenhar(nome, patente, roblox, foto){
+    var av = $('pg-avatar'), lider = nome.toUpperCase().indexOf('[CR]') !== -1;
+    anel.className = lider ? 'fogo' : '';
+    av.textContent = (Array.from(limpo(nome))[0] || '?').toUpperCase();
+    if (foto || lider) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.onerror = function(){ img.remove(); };
+      img.src = foto || 'shiro.jpg';
+      av.appendChild(img);
+    }
+    var shiro = ehShiro(nome), marcas = window.selosDe(nome);
+    var eu = naTropa(nome), u = eu && eu.usuario;
+    var subc = !shiro && (/\[SCR\]/i.test(nome) || u === 'joao2k20144');
+    var cgex = !shiro && !subc && (/CGEx/i.test(nome) || ['soull_zzz','celzhx_02','never_again_love','07dev.','henry500400894'].indexOf(u) !== -1);
+    pg.classList.toggle('shiro', shiro || subc);
+    pg.classList.toggle('cgex', cgex);
+    if (subc) { patente = '[SCR] Sub Criador do EB da Resenha'; if (marcas.indexOf('✅') === -1) marcas = ' ✅' + marcas; }
+    if (shiro) { patente = CRIADOR; if (marcas.indexOf('✅') === -1) marcas = ' ✅' + marcas; }
+    window.pintar($('pg-nome'), nome + marcas);
+    var m = naTropa(nome), st = m && m.status;
+    var info = { online: ['#3ba55d','Online'], dnd: ['#3ba55d','Online'], idle: ['#f5c518','Ausente'], offline: ['#e5484d','Offline'] }[st] || ['#888','Status indisponível'];
+    $('pg-status').textContent = info[1];
+    $('pg-status').style.setProperty('--cor', info[0]);
+    $('pg-dados').textContent = 'Patente: ' + patente + '\nRoblox: ' + roblox;
+    var tropa = window.tropa || [], total = document.querySelectorAll('#patentes li').length;
+    var quadros = [
+      ['Título', shiro ? 'EB Founder' : subc ? 'EB Co-Founder' : cgex ? 'CGEx' : 'Membro'],
+      ['Posição na hierarquia', eu && eu.pos < total ? (eu.pos + 1) + 'º de ' + total : '-'],
+      ['Tropa', tropa.length ? tropa.length + ' membros' : '-'],
+      ['Online agora', tropa.length ? tropa.filter(function(x){ return x.status && x.status !== 'offline'; }).length : '-']
+    ];
+    $('pg-stats').textContent = '';
+    quadros.forEach(function(q){
+      var div = document.createElement('div'), b = document.createElement('b');
+      b.textContent = q[1]; div.appendChild(b); div.appendChild(document.createTextNode(q[0]));
+      $('pg-stats').appendChild(div);
+    });
+  }
+  function meuCartao(){
+    desenhar($('p-apelido').value, $('m3-patente').textContent, $('p-roblox').value, $('p-foto').getAttribute('src'));
+  }
   function mostrarPagina(proprio){
-    outro.style.display = proprio ? 'none' : '';
     meu.style.display = proprio ? '' : 'none';
     $('m3').hidden = true; pg.hidden = false; pg.scrollTop = 0;
   }
-  abrir.onclick = function(){ window.perfil(); mostrarPagina(true); };
-  window.abrirPerfil = function(nome, patente){
-    var limpo = nome.replace(/\[[^\]]*\]/g, '').trim();
-    $('pg-letra').textContent = (Array.from(limpo)[0] || '?').toUpperCase();
-    window.pintar($('pg-nome'), nome + window.selosDe(nome));
-    $('pg-dados').textContent = 'Patente: ' + patente + '\nRoblox: ' + limpo;
+  abrir.onclick = function(){ window.perfil(); meuCartao(); mostrarPagina(true); };
+  window.abrirPerfil = function(nome, sigla){
+    desenhar(nome, patenteDe(sigla), limpo(nome), '');
     mostrarPagina(false);
   };
+  $('p-salvar').addEventListener('click', meuCartao);
   $('pg-voltar').onclick = function(){ pg.hidden = true; };
 
   var antes = window.perfil;
   function visivel(){ abrir.hidden = meu.hidden; if (meu.hidden && meu.style.display !== 'none') pg.hidden = true; }
-  window.perfil = function(){ antes(); visivel(); };
+  function patenteMenu(){
+    var n = '';
+    try { n = localStorage.getItem('m3-apelido') || ''; } catch (e) {}
+    if (ehShiro(n)) $('m3-patente').textContent = CRIADOR;
+  }
+  patenteMenu();
+  window.perfil = function(){ antes(); patenteMenu(); visivel(); if (!pg.hidden && meu.style.display !== 'none') meuCartao(); };
   visivel();
 })();
 </script>
