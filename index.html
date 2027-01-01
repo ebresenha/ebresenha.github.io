@@ -913,7 +913,13 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   }
   abrir.onclick = function(){ window.perfil(); meuCartao(); mostrarPagina(true); };
   window.abrirPerfil = function(nome, sigla){
-    desenhar(nome, patenteDe(sigla), limpo(nome), '');
+    var foto = '';
+    try {
+      var meuNick = localStorage.getItem('m3-apelido') || '';
+      if (meuNick && limpo(meuNick).toLowerCase() === limpo(nome).toLowerCase())
+        foto = JSON.parse(localStorage.getItem('perfil-' + (localStorage.getItem('m3-id') || '')) || '{}').foto || '';
+    } catch (e) {}
+    desenhar(nome, patenteDe(sigla), limpo(nome), foto);
     mostrarPagina(false);
   };
   $('p-salvar').addEventListener('click', meuCartao);
