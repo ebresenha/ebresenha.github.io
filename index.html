@@ -922,15 +922,9 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
     if (subc) { patente = '[SUB-CR] Sub Criador do Grupo'; if (marcas.indexOf('✅') === -1) marcas = ' ✅' + marcas; }
     if (shiro) { patente = CRIADOR; if (marcas.indexOf('✅') === -1) marcas = ' ✅' + marcas; }
     window.pintar($('pg-nome'), nome + marcas);
-    var grande = $('pg-grande');
-    if (grande) grande.remove();
-    if (marcas.indexOf('\ue00c') !== -1) {
-      window.pintar(grande = document.createElement('div'), '\ue00c');
-      grande.id = 'pg-grande';
-      var g = grande.querySelector('img');
-      g.removeAttribute('width'); g.removeAttribute('height'); g.style.width = '200px'; g.style.maxWidth = '100%';
-      $('pg-nome').after(grande);
-    }
+    [].forEach.call($('pg-nome').querySelectorAll('img'), function(g){
+      if (g.alt === 'Selo Buracos negros') { g.width = 48; g.height = 53; }
+    });
     var m = naTropa(nome), st = m && m.status;
     var info = { online: ['#3ba55d','Online'], dnd: ['#3ba55d','Online'], idle: ['#f5c518','Ausente'], offline: ['#e5484d','Offline'] }[st] || ['#888','Status indisponível'];
     $('pg-status').textContent = info[1];
