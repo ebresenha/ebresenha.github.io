@@ -1180,6 +1180,116 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   grupo('ap-efeito', [['ef-an1','Aura azul'], ['ef-an2','Aura dourada'], ['ef-an3','Impacto de mangá']]);
 })();
 </script>
+<script>
+(function(){
+  var API = 'https://ksaaviauwamdcpfgxlki.supabase.co/rest/v1/rpc/', CHAVE = 'sb_publishable_FndOBHZ5EBZOPO4KRQJYfQ_kAsbJVhx';
+  var dados, dono = false, recado = '', aba = 'missoes';
+  function el(tag, pai, texto, classe){ var e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; if (pai) pai.appendChild(e); return e; }
+  function token(){ try { return localStorage.getItem('m3-token'); } catch (e) { return ''; } }
+  function rpc(nome, corpo){
+    corpo.token = token();
+    return fetch(API + nome, { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function(r){ return r.text().then(function(t){ var j = t ? JSON.parse(t) : null; if (!r.ok) throw new Error(j && j.message || 'Falhou. Tente de novo.'); return j; }); });
+  }
+  var estilo = el('style', document.head, '#eb{position:fixed;inset:0;z-index:18;overflow-y:auto;padding:16px 16px 80px;background:linear-gradient(#0e3f49,#072b33 240px)}#eb[hidden]{display:none}#eb>div{max-width:560px;margin:0 auto}#eb h2{margin:18px 0 10px;font-size:1.4rem}.eb-item{padding:12px 0;border-bottom:1px solid var(--linha)}.eb-item img{display:block;max-width:100%;margin:8px 0;border-radius:6px}.eb-cdp{font:700 2.6rem Oswald,sans-serif;color:var(--ouro)}');
+  var tela = el('div', document.body); tela.id = 'eb'; tela.hidden = true;
+  var caixa = el('div', tela), topo = el('div', caixa), aviso = el('p', caixa), corpo = el('div', caixa);
+  aviso.setAttribute('role', 'status');
+  el('button', topo, 'Voltar', 'acao').onclick = function(){ tela.hidden = true; };
+  el('button', topo, 'Missões', 'acao').onclick = function(){ abrir('missoes'); };
+  el('button', topo, 'UPs', 'acao').onclick = function(){ abrir('ups'); };
+  var menu = document.querySelector('nav div');
+  [['Missões','missoes'],['UPs','ups']].forEach(function(a){
+    var b = el('button', null, a[0], 'acao'); b.style.cssText = 'margin:0;white-space:nowrap';
+    b.onclick = function(){ abrir(a[1]); }; menu.insertBefore(b, menu.firstChild);
+  });
+  function abrir(qual){
+    aba = qual; tela.hidden = false; corpo.textContent = '';
+    if (!token()) { aviso.textContent = 'Entre com o Discord no menu ⋮ para ver esta aba.'; return; }
+    aviso.textContent = 'Carregando...';
+    rpc('eb_e_dono', {}).then(function(d){ dono = d; return rpc('eb_painel', {}); }).then(function(j){ dados = j; aviso.textContent = recado; recado = ''; desenhar(); }, function(e){ aviso.textContent = e.message; });
+  }
+  function agir(botao, promessa){
+    botao.disabled = true;
+    promessa.then(function(){ abrir(aba); }, function(e){ botao.disabled = false; aviso.textContent = e.message; });
+  }
+  function comandar(botao, acao, d){ agir(botao, rpc('eb_comandar', { acao: acao, dados: d })); }
+  function campo(pai, dica, tipo){ var i = el('input', pai, null, 'campo'); i.type = tipo || 'text'; i.placeholder = dica; i.setAttribute('aria-label', dica); return i; }
+  function enviar(botao, id, arquivo){
+    if (!arquivo) { aviso.textContent = 'Escolha o print primeiro.'; return; }
+    var img = new Image(), url = URL.createObjectURL(arquivo);
+    img.onload = function(){
+      var c = document.createElement('canvas'), k = Math.min(1, 900 / Math.max(img.width, img.height));
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      agir(botao, rpc('eb_enviar', { missao: id, prova: c.toDataURL('image/jpeg', .7) }));
+    };
+    img.onerror = function(){ aviso.textContent = 'Esse arquivo não é uma imagem.'; };
+    img.src = url;
+  }
+  function desenhar(){
+    corpo.textContent = '';
+    if (aba === 'missoes') {
+      el('h2', corpo, 'Seu CDP');
+      el('div', corpo, dados.falta == null ? 'Sem registro' : dados.falta === 0 ? 'Liberado' : dados.falta + ' dia(s)', 'eb-cdp');
+      el('p', corpo, dados.patente ? 'Último UP: ' + dados.patente : 'O CDP começa no seu primeiro UP registrado.');
+      el('h2', corpo, 'Missões');
+      if (!dados.missoes.length) el('p', corpo, 'Nenhuma missão ativa.');
+      dados.missoes.forEach(function(m){
+        var i = el('div', corpo, null, 'eb-item');
+        el('b', i, m.titulo); el('p', i, 'Tira ' + m.dias + ' dia(s) do CDP');
+        if (m.status) { el('p', i, m.status === 'aprovado' ? 'Concluída ✅' : 'Aguardando o comando'); return; }
+        var f = campo(i, 'Print da missão', 'file'); f.accept = 'image/*';
+        var b = el('button', i, 'Enviar prova', 'acao'); b.onclick = function(){ enviar(b, m.id, f.files[0]); };
+      });
+      if (!dados.chefe) return;
+      el('h2', corpo, 'Provas para avaliar');
+      if (!dados.pendentes.length) el('p', corpo, 'Nada pendente.');
+      dados.pendentes.forEach(function(p){
+        var i = el('div', corpo, null, 'eb-item');
+        el('b', i, p.nome + ': ' + p.titulo); el('img', i).src = p.prova;
+        [['Aprovar', true], ['Recusar', false]].forEach(function(o){
+          var b = el('button', i, o[0], 'acao'); b.onclick = function(){ comandar(b, 'julgar', { id: p.id, ok: o[1] }); };
+        });
+      });
+      el('h2', corpo, 'Nova missão');
+      var t = campo(corpo, 'O que fazer'), n = campo(corpo, 'Dias que tira do CDP', 'number');
+      var nova = el('button', corpo, 'Criar missão', 'acao');
+      nova.onclick = function(){ if (t.value.trim() && n.value > 0) comandar(nova, 'missao', { titulo: t.value.trim(), dias: +n.value }); };
+    } else {
+      if (dados.chefe) {
+        el('h2', corpo, 'Dar UP');
+        var quem = el('select', corpo, null, 'campo'), pat = el('select', corpo, null, 'campo');
+        dados.membros.forEach(function(m){ quem.appendChild(new Option(m.nome, m.id)); });
+        document.querySelectorAll('#patentes li b').forEach(function(b){ pat.appendChild(new Option(b.textContent + ' ' + b.parentNode.lastChild.textContent, b.textContent)); });
+        pat.value = '[SLD]';
+        var motivo = campo(corpo, 'Motivo'), up = el('button', corpo, 'Dar UP', 'acao');
+        up.onclick = function(){ if (!quem.value) return; var alvo = quem.value; agir(up, rpc('eb_comandar', { acao: 'up', dados: { alvo: alvo, patente: pat.value, motivo: motivo.value.trim() } }).then(function(){ return rpc('eb_apelido', { alvo: alvo }); }).then(function(t){ recado = t; })); };
+        el('p', corpo, 'Só aparece na lista quem já abriu esta aba.');
+      }
+      if (dono) {
+        el('h2', corpo, 'Quem é do comando');
+        var pessoa = el('select', corpo, null, 'campo');
+        dados.membros.forEach(function(m){ pessoa.appendChild(new Option(m.nome, m.id)); });
+        [['Colocar no comando','dar'],['Tirar do comando','tirar']].forEach(function(o){
+          var b = el('button', corpo, o[0], 'acao'); b.onclick = function(){ if (pessoa.value) agir(b, rpc('eb_dono', { acao: o[1], alvo: pessoa.value, dias: 0 }).then(function(){ recado = 'Feito.'; })); };
+        });
+        el('h2', corpo, 'Tempo de CDP');
+        var sigla = el('select', corpo, null, 'campo');
+        document.querySelectorAll('#patentes li b').forEach(function(b){ sigla.appendChild(new Option(b.textContent, b.textContent)); });
+        var tempo = campo(corpo, 'Dias de CDP', 'number'), salvar = el('button', corpo, 'Salvar CDP', 'acao');
+        salvar.onclick = function(){ if (tempo.value !== '') agir(salvar, rpc('eb_dono', { acao: 'cdp', alvo: sigla.value, dias: +tempo.value }).then(function(){ recado = 'CDP salvo.'; })); };
+      }
+      el('h2', corpo, 'Histórico de UPs');
+      if (!dados.ups.length) el('p', corpo, 'Nenhum UP ainda.');
+      dados.ups.forEach(function(u){
+        el('div', corpo, u.dia + ': ' + u.nome + ' subiu para ' + u.patente + ' (por ' + u.autor + ')' + (u.motivo ? '. ' + u.motivo : ''), 'eb-item');
+      });
+    }
+    el('p', corpo, 'Seu ID do Discord: ' + dados.eu);
+  }
+})();
+</script>
 </body>
 </html>
 
