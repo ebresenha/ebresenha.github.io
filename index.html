@@ -58,9 +58,10 @@ nav strong{margin-right:auto}
 .campo:focus-visible,.acao:focus-visible,#topo:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
 #topo{position:fixed;right:14px;bottom:14px;width:46px;height:46px;border:0;border-radius:50%;background:var(--ouro);color:#161408;font-size:22px;cursor:pointer;z-index:9}
 #topo[hidden]{display:none}
-:root{--preto:#0b1026;--chumbo:#151c3a;--linha:#333d6b;--oliva:#4a5a2a}
-nav{background:#0b1026f2;border-bottom-color:var(--ouro)}
-#inicio{background:radial-gradient(circle at center,#27306a,var(--preto) 75%)}
+:root{--preto:#072b33;--chumbo:#0e3f49;--linha:#2a6a72;--oliva:#b4531f}
+nav{background:#072b33f2;border-bottom-color:var(--ouro)}
+#inicio{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cpath d='M0 15Q30 0 60 15T120 15V40H0Z' fill='%23072b33'/%3E%3C/svg%3E") bottom/120px 40px repeat-x,radial-gradient(circle at 50% 100%,#ffd166 0 70px,#ffd16600 190px),linear-gradient(#0e3f49,#1f7a8c 45%,#a84a2a)}
+#inicio p{color:#fff}
 .feliz{font:700 clamp(1.5rem,6vw,2.4rem) Oswald,sans-serif;color:var(--ouro)}
 #fogos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 </style>
@@ -68,7 +69,7 @@ nav{background:#0b1026f2;border-bottom-color:var(--ouro)}
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
-<meta name="theme-color" content="#0b1026">
+<meta name="theme-color" content="#072b33">
 </head>
 <body>
 
@@ -104,10 +105,10 @@ nav{background:#0b1026f2;border-bottom-color:var(--ouro)}
 <section id="inicio">
   <svg class="divisas" viewBox="0 0 100 80" aria-hidden="true"><path d="M8 32 50 8l42 24M8 52 50 28l42 24M8 72 50 48l42 24"/></svg>
   <h1>EB RESENHA</h1>
-  <div class="feliz">🎆 Feliz 2027, tropa! 🥂</div>
+  <div class="feliz">☀️ Boas férias, tropa! 🏖️</div>
   <p>Bem-vindo, recruta! Aqui a disciplina é levada a sério e a resenha é garantida. Apresente-se, treine com a tropa e suba de patente.</p>
   <a class="btn" href="https://discord.gg/eY6MqSbUY" target="_blank" rel="noopener">Alistar-se no Discord</a>
-  <button type="button" class="acao" id="soltar" style="margin-top:18px">Soltar fogos</button>
+  <button type="button" class="acao" id="soltar" style="margin-top:18px">Jogar água</button>
 </section>
 
 <section id="mural">
@@ -619,7 +620,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
   var c = document.getElementById('fogos'), x = c.getContext('2d'), p = [], rodando = false;
   function explodir(){
     var cx = c.width * (.15 + Math.random() * .7), cy = c.height * (.12 + Math.random() * .4);
-    var cor = ['#e5b93c','#ffffff','#ff6b6b','#6bd6ff','#a3e86c'][Math.floor(Math.random() * 5)];
+    var cor = ['#8fd3d9','#ffffff','#38bdf8','#6bd6ff','#bae6fd'][Math.floor(Math.random() * 5)];
     for (var i = 0; i < 60; i++) {
       var a = i / 60 * Math.PI * 2, v = 1 + Math.random() * 3.5;
       p.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, cor: cor });
@@ -1181,3 +1182,52 @@ document.querySelectorAll('a[href^="#"]').forEach(function(link){
 </script>
 </body>
 </html>
+
+<script>
+(function(){
+  var URL = 'https://ksaaviauwamdcpfgxlki.supabase.co/rest/v1/', CHAVE = 'sb_publishable_FndOBHZ5EBZOPO4KRQJYfQ_kAsbJVhx';
+  var ultimo = null, audio = null;
+  function el(tag, css, texto){ var e = document.createElement(tag); e.style.cssText = css || ''; if (texto) e.textContent = texto; document.body.appendChild(e); return e; }
+  // o navegador só libera som depois de um toque na tela
+  function liberar(){ try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }
+  document.addEventListener('pointerdown', liberar);
+  function sirene(){
+    if (!audio) return;
+    var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = 'sawtooth'; g.gain.value = .25; o.connect(g); g.connect(audio.destination);
+    for (var i = 0; i < 5; i++) { o.frequency.setValueAtTime(500, t + i); o.frequency.linearRampToValueAtTime(1100, t + i + .5); o.frequency.linearRampToValueAtTime(500, t + i + 1); }
+    o.start(t); o.stop(t + 5);
+  }
+  function mostrar(texto){
+    var f = el('div', 'position:fixed;inset:0;z-index:99;background:#8f0f0ff2;color:#fff;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;text-align:center;padding:24px;font:700 1.7rem Oswald,sans-serif');
+    var p = document.createElement('div'); p.textContent = '🚨 ' + texto;
+    var b = document.createElement('button'); b.className = 'acao'; b.textContent = 'Entendido'; b.onclick = function(){ f.remove(); };
+    f.append(p, b); sirene();
+  }
+  function olhar(){
+    fetch(URL + 'avisos?select=id,texto&order=id.desc&limit=1', { headers: { apikey: CHAVE }, cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(l){ var a = l[0]; if (a && a.id > (ultimo || 0)) { ultimo = a.id; mostrar(a.texto); } })
+      .catch(function(){});
+  }
+  setInterval(olhar, 5000); olhar();
+
+  var botao = el('button', 'position:fixed;left:14px;bottom:14px;z-index:30', '🚨 Aviso');
+  botao.className = 'acao';
+  function visivel(){ botao.hidden = localStorage.getItem('m3-dono') !== '1'; }
+  visivel(); setInterval(visivel, 3000);
+  var painel = el('div', 'position:fixed;left:14px;right:14px;bottom:76px;z-index:31;background:var(--chumbo);border:2px solid var(--ouro);border-radius:10px;padding:14px');
+  painel.hidden = true;
+  painel.innerHTML = '<textarea class="campo" maxlength="200" rows="3" style="width:100%;box-sizing:border-box" placeholder="Escreva o aviso"></textarea><button type="button" class="acao">Enviar para a tropa</button><p role="status"></p>';
+  var campo = painel.querySelector('textarea'), enviar = painel.querySelector('button'), st = painel.querySelector('p');
+  botao.onclick = function(){ painel.hidden = !painel.hidden; };
+  enviar.onclick = function(){
+    if (!campo.value.trim()) { st.textContent = 'Escreva algo primeiro.'; return; }
+    enviar.disabled = true; st.textContent = 'Enviando...';
+    fetch(URL + 'rpc/enviar_aviso', { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: localStorage.getItem('m3-token'), texto: campo.value.trim() }) })
+      .then(function(r){ if (!r.ok) return r.json().then(function(e){ throw new Error(e.message); }); campo.value = ''; st.textContent = 'Aviso enviado.'; olhar(); })
+      .catch(function(e){ st.textContent = e.message; })
+      .then(function(){ enviar.disabled = false; });
+  };
+})();
+</script>
